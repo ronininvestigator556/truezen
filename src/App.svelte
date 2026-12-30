@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
   import { api } from "./lib/api";
   import { clock } from "./lib/curve";
+  import { isPhone } from "./lib/viewport.svelte";
+  import { reconcileView, replayTarget, restoreView, type View } from "./lib/views";
   import JournalView from "./lib/components/JournalView.svelte";
   import LibraryBar from "./lib/components/LibraryBar.svelte";
   import RatePrompt from "./lib/components/RatePrompt.svelte";
@@ -28,8 +31,6 @@
 
   const SAFETY_KEY = "truezen.safety.ack.v1";
   const VIEW_KEY = "truezen.view";
-
-  type View = "play" | "lab" | "journal";
 
   let presets = $state<PresetSummary[]>([]);
   let preset = $state<Preset | null>(null);
@@ -67,8 +68,12 @@
 
   $effect(() => {
     acknowledged = localStorage.getItem(SAFETY_KEY) === "1";
-    const saved = localStorage.getItem(VIEW_KEY);
-    if (saved === "play" || saved === "lab" || saved === "journal") view = saved;
+    // untrack: this effect is startup-only, and reading isPhone() tracked
+    // would make it re-run on every breakpoint change -- re-reading
+    // localStorage, reassigning `view` behind setView's back so the stored key
+    // goes stale, and re-fetching the journal each time the window crosses the
+    // boundary. Later changes belong to the reconcile effect below.
+    view = restoreView(localStorage.getItem(VIEW_KEY), untrack(isPhone));
 
     // The journal is fetched up front rather than only on switching to it:
     // the view is restored from the last session, so starting on Journal would
@@ -122,6 +127,9 @@
       dirty = false;
       source = presets.find((p) => p.id === id)?.source ?? null;
       error = null;
+      // On a phone the list is a view you had to leave Play for, and you
+      // opened it to start something. Picking is the whole errand.
+      if (isPhone()) setView("play");
     } catch (e) {
       fail(e);
     }
@@ -338,6 +346,15 @@
     if (v === "journal") refreshJournal();
   }
 
+  // Crossing the breakpoint can take the current view away with it: the Lab
+  // does not exist on a phone, and Presets is a sidebar rather than a view on
+  // the desktop. Either way the nav entry disappears while the view stays on
+  // screen, leaving nothing to click to get out of it.
+  $effect(() => {
+    const reconciled = reconcileView(view, isPhone());
+    if (reconciled !== view) setView(reconciled);
+  });
+
   async function refreshJournal() {
     try {
       [sessions, stats] = await Promise.all([api.journalRecent(60), api.journalStats()]);
@@ -381,7 +398,7 @@
       masterGain = preset.master_gain;
       dirty = true;
       source = null;
-      setView("lab");
+      setView(replayTarget(isPhone()));
       announce(`Loaded “${preset.name}” as it was for that session.`);
     } catch (e) {
       fail(e);
@@ -432,7 +449,7 @@
   </div>
 {/if}
 
-<div class="app">
+<div class="app" class:phone={isPhone()}>
   <header class="bar">
     <div class="brand">
       <span class="mark"></span>
@@ -505,6 +522,7 @@
   {#if toRate}
     <div class="ratebar">
       <RatePrompt
+        phone={isPhone()}
         presetName={toRate.name}
         onrate={rate}
         ondismiss={() => (toRate = null)}
@@ -513,11 +531,28 @@
   {/if}
 
   <main>
-    <PresetBrowser {presets} selected={preset?.id ?? null} onselect={choose} />
+    <!-- A sidebar beside the current view on a desktop; one of the views
+         itself on a phone, where there is no room to be both. -->
+    {#if !isPhone() || view === "presets"}
+      <PresetBrowser
+        phone={isPhone()}
+        {presets}
+        selected={preset?.id ?? null}
+        onselect={choose}
+      />
+    {/if}
 
-    {#if view === "journal"}
+    {#if isPhone() && view === "presets"}
+      <!-- The list is the whole screen here; nothing shares it. -->
+    {:else if view === "journal"}
       <section class="stage">
-        <JournalView {sessions} {stats} onreplay={replaySession} ondiscard={discardSession} />
+        <JournalView
+          phone={isPhone()}
+          {sessions}
+          {stats}
+          onreplay={replaySession}
+          ondiscard={discardSession}
+        />
       </section>
     {:else if !preset}
       <!-- The empty state belongs to neither view: with nothing loaded there is
@@ -525,19 +560,28 @@
       <section class="stage">
         <div class="placeholder">
           <p>Choose a preset to begin.</p>
-          <p class="fine">
-            <strong>Play</strong> is the session itself &mdash; a progress ring, the live beat rate,
-            and little else. <strong>Lab</strong> opens the layer rack and the timeline editor.
-          </p>
-          <p class="fine">
-            Every control is drag-to-scrub and click-to-type. Shift for fine steps, Alt for coarse.
-            Frequency fields also accept names &mdash; try typing <code>schumann</code>.
-          </p>
+          {#if isPhone()}
+            <p class="fine">
+              <strong>Presets</strong> is the library; tapping one starts it here. The layer rack
+              and the timeline editor live on the desktop.
+            </p>
+          {:else}
+            <p class="fine">
+              <strong>Play</strong> is the session itself &mdash; a progress ring, the live beat
+              rate, and little else. <strong>Lab</strong> opens the layer rack and the timeline
+              editor.
+            </p>
+            <p class="fine">
+              Every control is drag-to-scrub and click-to-type. Shift for fine steps, Alt for
+              coarse. Frequency fields also accept names &mdash; try typing <code>schumann</code>.
+            </p>
+          {/if}
         </div>
       </section>
     {:else if view === "play"}
       <section class="stage">
         <PlayView
+          phone={isPhone()}
           {preset}
           {meters}
           {masterGain}
@@ -659,6 +703,18 @@
     {/if}
 
   </main>
+
+  {#if isPhone()}
+    <!-- The switcher moves to the bottom on a phone. The top of a 6.7-inch
+         screen is the one place a thumb cannot reach without shuffling the
+         phone down your hand, and this is an app you reach for one-handed in
+         the dark. No Lab entry: it does not exist down here. -->
+    <nav class="tabs">
+      <button class:on={view === "play"} onclick={() => setView("play")}>Play</button>
+      <button class:on={view === "presets"} onclick={() => setView("presets")}>Presets</button>
+      <button class:on={view === "journal"} onclick={() => setView("journal")}>Journal</button>
+    </nav>
+  {/if}
 </div>
 
 <style>
@@ -1006,5 +1062,104 @@
 
   .mono {
     font-family: var(--mono);
+  }
+
+  /* ---- Phone layout -------------------------------------------------------
+     The breakpoint itself is defined once, in lib/viewport.svelte.ts. This
+     class is how that one definition reaches scoped styles; a stylesheet
+     cannot import a constant, and four copies of a media query is three
+     chances to change only two of them. */
+
+  .app.phone {
+    /* On .app rather than .tabs: custom properties inherit down the tree, and
+       main is the bar's sibling, so a value set on the bar would not reach
+       the padding that has to clear it. */
+    --tabs-h: 56px;
+  }
+  .app.phone .views {
+    display: none;
+  }
+  .app.phone .bar {
+    /* All four edges, not just the top. viewport-fit=cover is what lets the
+       bar's background reach the home-indicator strip, but it also switches
+       off the automatic inset iOS applies without it -- so in landscape the
+       sensor housing eats the left edge unless we put it back ourselves. */
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  /* The sample rate and callback load are developer chrome. On a phone they
+     cost a line of a cramped header and, once a session starts recording,
+     push the device name into wrapping to three lines inside an 11px row.
+     The health dot stays: it is the part that says whether sound is coming
+     out. */
+  .app.phone .vitals .mono,
+  .app.phone .vitals .sep,
+  .app.phone .vitals .warnpill {
+    display: none;
+  }
+  .app.phone .devices {
+    /* 16px, or focusing the picker zooms the page and leaves it zoomed. */
+    font-size: 16px;
+  }
+  /* Redundant next to the picker, which names the same device and is the
+     half you can act on. With only one output there is no choice to make,
+     so the dot alone carries whether sound is coming out. */
+  .app.phone .vitals .device {
+    display: none;
+  }
+  .app.phone .devices {
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app.phone main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    /* minmax(0, 1fr), not 1fr: a grid item's min-width defaults to auto, so a
+       long enough preset name widens the column past the viewport instead of
+       ellipsing inside it. main's own overflow then hides the damage rather
+       than showing it. */
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 12px;
+    overflow-y: auto;
+    /* Clear the fixed bar, so the last row of any view can be scrolled out
+       from under it. */
+    padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 10px);
+  }
+
+  .tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    /* The inset is padding rather than margin so the bar's own background
+       covers the home-indicator strip instead of leaving a gap. */
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .tabs button {
+    min-height: var(--tabs-h);
+    border: none;
+    border-top: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tabs button.on {
+    color: var(--fg);
+    border-top-color: var(--accent);
+  }
+  .app.phone .banner button {
+    /* The only way to clear an error here, and an 11px underlined word is
+       not a thumb target. */
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
   }
 </style>

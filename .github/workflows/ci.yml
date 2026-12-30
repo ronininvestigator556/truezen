@@ -55,10 +55,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # 24 runs TypeScript directly, which is what lets `npm test` use
+          # node:test with no test-runner dependency.
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm test
       - run: npx vite build
 
   bundle:
