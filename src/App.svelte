@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
   import { api } from "./lib/api";
   import { clock } from "./lib/curve";
+  import { isPhone } from "./lib/viewport.svelte";
+  import { reconcileView, replayTarget, restoreView, type View } from "./lib/views";
   import JournalView from "./lib/components/JournalView.svelte";
   import LibraryBar from "./lib/components/LibraryBar.svelte";
   import RatePrompt from "./lib/components/RatePrompt.svelte";
@@ -28,8 +31,6 @@
 
   const SAFETY_KEY = "truezen.safety.ack.v1";
   const VIEW_KEY = "truezen.view";
-
-  type View = "play" | "lab" | "journal";
 
   let presets = $state<PresetSummary[]>([]);
   let preset = $state<Preset | null>(null);
@@ -67,8 +68,12 @@
 
   $effect(() => {
     acknowledged = localStorage.getItem(SAFETY_KEY) === "1";
-    const saved = localStorage.getItem(VIEW_KEY);
-    if (saved === "play" || saved === "lab" || saved === "journal") view = saved;
+    // untrack: this effect is startup-only, and reading isPhone() tracked
+    // would make it re-run on every breakpoint change -- re-reading
+    // localStorage, reassigning `view` behind setView's back so the stored key
+    // goes stale, and re-fetching the journal each time the window crosses the
+    // boundary. Later changes belong to the reconcile effect below.
+    view = restoreView(localStorage.getItem(VIEW_KEY), untrack(isPhone));
 
     // The journal is fetched up front rather than only on switching to it:
     // the view is restored from the last session, so starting on Journal would
@@ -338,6 +343,15 @@
     if (v === "journal") refreshJournal();
   }
 
+  // Crossing the breakpoint can take the current view away with it: the Lab
+  // does not exist on a phone, and Presets is a sidebar rather than a view on
+  // the desktop. Either way the nav entry disappears while the view stays on
+  // screen, leaving nothing to click to get out of it.
+  $effect(() => {
+    const reconciled = reconcileView(view, isPhone());
+    if (reconciled !== view) setView(reconciled);
+  });
+
   async function refreshJournal() {
     try {
       [sessions, stats] = await Promise.all([api.journalRecent(60), api.journalStats()]);
@@ -381,7 +395,7 @@
       masterGain = preset.master_gain;
       dirty = true;
       source = null;
-      setView("lab");
+      setView(replayTarget(isPhone()));
       announce(`Loaded “${preset.name}” as it was for that session.`);
     } catch (e) {
       fail(e);

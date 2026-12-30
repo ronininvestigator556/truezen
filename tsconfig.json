@@ -10,7 +10,12 @@
     "checkJs": true,
     "isolatedModules": true,
     "strict": true,
-    "noUnusedLocals": true
+    "noUnusedLocals": true,
+    // The tests run under `node --test`, which resolves real files and so
+    // needs the .ts extension in their imports. Nothing here is emitted by
+    // tsc -- Vite does the building -- so allowing it costs nothing.
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts"]
 }
