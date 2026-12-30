@@ -12,9 +12,8 @@
   },
   "dependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
-    "@tauri-apps/api": "^2.11.1",
-    "@tauri-apps/cli": "^2.11.4",
-    "@tauri-apps/plugin-dialog": "^2.7.3",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tsconfig/svelte": "^5.0.8",
     "svelte": "^5.57.0",
     "svelte-check": "^4.7.6",
@@ -23,6 +22,7 @@
     "vite": "^6.4.3"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12"
   }
 }
