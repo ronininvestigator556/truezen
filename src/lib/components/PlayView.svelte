@@ -4,6 +4,8 @@
   import { bandFor, type Meters, type Preset } from "../types";
 
   interface Props {
+    /** Thumb-sized controls and a ring that scales to the screen. */
+    phone?: boolean;
     preset: Preset;
     meters: Meters | null;
     masterGain: number;
@@ -12,7 +14,8 @@
     ongain: (v: number) => void;
     onseek: (s: number) => void;
   }
-  let { preset, meters, masterGain, onplay, onstop, ongain, onseek }: Props = $props();
+  let { preset, meters, masterGain, onplay, onstop, ongain, onseek, phone = false }: Props =
+    $props();
 
   const R = 118;
   const C = 2 * Math.PI * R;
@@ -27,7 +30,7 @@
   let remaining = $derived(duration > 0 ? Math.max(0, duration - position) : 0);
 </script>
 
-<div class="play">
+<div class="play" class:phone>
   <div class="ring">
     <svg viewBox="0 0 280 280">
       <circle class="track" cx="140" cy="140" r={R} />
@@ -218,5 +221,73 @@
   }
   .mono {
     font-family: var(--mono);
+  }
+
+  /* ---- Phone layout ---- */
+  .play.phone {
+    justify-content: flex-start;
+    padding: 8px 4px 0;
+    gap: 2px;
+  }
+  .play.phone .ring svg {
+    /* Inline by default, so its baseline gap made the ring a few pixels
+       taller than wide and broke the aspect-ratio below. */
+    display: block;
+  }
+  .play.phone .ring {
+    /* The viewBox does the scaling, so the geometry constants stay put.
+       Bounded by height as well as width so the controls below it are still
+       on screen in landscape. */
+    width: min(100%, 60vh);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .play.phone .hz {
+    font-size: 54px;
+  }
+  .play.phone .band {
+    font-size: 11px;
+  }
+  .play.phone .elapsed {
+    font-size: 14px;
+  }
+  .play.phone h1 {
+    font-size: 21px;
+    text-align: center;
+  }
+  .play.phone .desc {
+    font-size: 13.5px;
+    max-width: 34ch;
+  }
+  .play.phone .controls {
+    /* Play takes the full width on its own row; Stop and the level sit
+       beneath it, where a misplaced thumb cannot hit them instead. */
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .play.phone .controls button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  /* .controls button out-specifies a bare .big, so Play would otherwise keep
+     the 44px minimum meant for the secondary controls. */
+  .play.phone .controls .big {
+    grid-column: 1 / -1;
+    min-height: 56px;
+    font-size: 17px;
+  }
+  .play.phone .gain {
+    width: 110px;
+  }
+  .play.phone .scrub {
+    width: 100%;
+    height: 44px;
+    margin-top: 10px;
+  }
+  .play.phone .left {
+    font-size: 12.5px;
   }
 </style>

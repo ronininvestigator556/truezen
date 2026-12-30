@@ -545,7 +545,13 @@
       <!-- The list is the whole screen here; nothing shares it. -->
     {:else if view === "journal"}
       <section class="stage">
-        <JournalView {sessions} {stats} onreplay={replaySession} ondiscard={discardSession} />
+        <JournalView
+          phone={isPhone()}
+          {sessions}
+          {stats}
+          onreplay={replaySession}
+          ondiscard={discardSession}
+        />
       </section>
     {:else if !preset}
       <!-- The empty state belongs to neither view: with nothing loaded there is
@@ -574,6 +580,7 @@
     {:else if view === "play"}
       <section class="stage">
         <PlayView
+          phone={isPhone()}
           {preset}
           {meters}
           {masterGain}

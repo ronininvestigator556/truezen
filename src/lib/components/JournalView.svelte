@@ -2,12 +2,14 @@
   import type { PresetStat, SessionRow } from "../types";
 
   interface Props {
+    /** Thumb-sized controls and a single column. */
+    phone?: boolean;
     sessions: SessionRow[];
     stats: PresetStat[];
     onreplay: (id: number) => void;
     ondiscard: (id: number) => void;
   }
-  let { sessions, stats, onreplay, ondiscard }: Props = $props();
+  let { sessions, stats, onreplay, ondiscard, phone = false }: Props = $props();
 
   function duration(s: number): string {
     const m = Math.round(s / 60);
@@ -29,7 +31,7 @@
   let totalSessions = $derived(stats.reduce((a, s) => a + s.sessions, 0));
 </script>
 
-<div class="journal">
+<div class="journal" class:phone>
   {#if sessions.length === 0}
     <div class="empty">
       <p>No sessions yet.</p>
@@ -264,5 +266,52 @@
   }
   .mono {
     font-family: var(--mono);
+  }
+
+  /* ---- Phone layout ---- */
+  .journal.phone {
+    padding-right: 0;
+  }
+  .journal.phone .summary {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .journal.phone table {
+    /* Five columns do not fit 375pt. Scrolling the table on its own keeps
+       every figure reachable without the page itself sliding sideways. */
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .journal.phone th.n,
+  .journal.phone td.n {
+    /* .n drops the right padding so the last column sits flush at the table
+       edge. On a desktop the table is wide enough that the columns separate
+       anyway; shrunk to content width here they touch, and "12" next to
+       "120h 0m" reads as 12120h. */
+    padding-right: 16px;
+  }
+  .journal.phone th.n:last-child,
+  .journal.phone td.n:last-child {
+    padding-right: 0;
+  }
+  .journal.phone .head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .journal.phone .name {
+    font-size: 15px;
+  }
+  .journal.phone .meta {
+    font-size: 12px;
+  }
+  .journal.phone li {
+    padding: 12px;
+  }
+  .journal.phone .head button {
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 13px;
+    padding: 6px 14px;
   }
 </style>
