@@ -45,6 +45,12 @@ targets:
       path: truezen-app_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        # Half of what background playback needs; the other half is the
+        # playback category, which platform::configure_audio_session sets.
+        # Without this iOS suspends the process when the screen locks and the
+        # session dies partway through -- which for a sleep and meditation app
+        # is the whole point gone.
+        UIBackgroundModes: [audio]
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:
