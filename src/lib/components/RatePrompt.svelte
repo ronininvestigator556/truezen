@@ -7,11 +7,13 @@
    * five dots, an optional note, and a dismiss that costs nothing.
    */
   interface Props {
+    /** Thumb-sized dots and buttons, and a note field iOS will not zoom. */
+    phone?: boolean;
     presetName: string;
     onrate: (rating: number, note: string | null) => void;
     ondismiss: () => void;
   }
-  let { presetName, onrate, ondismiss }: Props = $props();
+  let { presetName, onrate, ondismiss, phone = false }: Props = $props();
 
   let rating = $state(0);
   let note = $state("");
@@ -24,7 +26,7 @@
   }
 </script>
 
-<div class="prompt" role="dialog" aria-label="How was that session?">
+<div class="prompt" class:phone role="dialog" aria-label="How was that session?">
   <div class="row">
     <div class="ask">
       <span class="q">How was that?</span>
@@ -146,5 +148,34 @@
   }
   .skip {
     color: var(--muted);
+  }
+
+  /* ---- Phone layout ----
+     This is the screen that greets you at the end of a session, which on a
+     phone means in the dark with one hand. 17px dots are not answerable in
+     that state, and an 11.5px note field makes iOS zoom the page and stay
+     zoomed. */
+  .prompt.phone .dots {
+    gap: 10px;
+  }
+  .prompt.phone .dot {
+    width: 36px;
+    height: 36px;
+    /* The dot is the mark; the touch target is the box around it. */
+    margin: 4px 0;
+  }
+  .prompt.phone .note {
+    font-size: 16px;
+    min-height: 44px;
+    flex-basis: 100%;
+  }
+  .prompt.phone button.save,
+  .prompt.phone button.skip {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 6px 18px;
+  }
+  .prompt.phone .label {
+    font-size: 13px;
   }
 </style>

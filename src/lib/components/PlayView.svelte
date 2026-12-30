@@ -290,4 +290,66 @@
   .play.phone .left {
     font-size: 12.5px;
   }
+  .play.phone .gain :global(.entry),
+  .play.phone .gain :global(.scrub) {
+    /* 16px or iOS zooms the page when the field takes focus, and never
+       zooms back out -- leaving the fixed tab bar half off-screen. */
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* ---- Phone, landscape ----------------------------------------------------
+     About 295pt of usable height between the header and the tab bar. A ring
+     plus a title plus two rows of controls plus the scrubber does not fit in
+     that as a column at any ring size worth having, so the ring moves beside
+     the controls instead of above them. Stacked, Pause ends up below the fold
+     with nothing on screen to say it is there. */
+  @media (max-height: 500px) {
+    .play.phone {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      /* Explicit rows so the ring's `1 / -1` has a last line to reach. With
+         only implicit rows, -1 resolves to line 2 and the ring spans one row,
+         which silently turns this back into a column. Four covers the most
+         the right-hand side ever holds (title, controls, scrubber, footnote);
+         rows nothing lands in collapse to zero. */
+      grid-template-rows: repeat(4, auto);
+      /* "safe" matters: plain centring pushes overflow out of both ends, so
+         on the shortest screens the top of the ring went up under the header
+         where nothing could scroll it back. safe centres while it fits and
+         falls back to start when it does not. */
+      align-content: safe center;
+      column-gap: 20px;
+      padding: 6px 4px;
+    }
+    .play.phone .ring {
+      grid-row: 1 / -1;
+      align-self: center;
+      /* 46vh, not 60: the usable height is not the viewport. The header and
+         the tab bar together take about a third of a 428pt landscape screen,
+         so 60vh overflowed and put Stop and the level below the fold. */
+      width: min(38vw, 46vh);
+    }
+    .play.phone h1 {
+      grid-column: 2;
+      align-self: end;
+      margin: 0;
+      text-align: left;
+    }
+    .play.phone .desc {
+      /* The description is the one thing here that can be read later. */
+      display: none;
+    }
+    .play.phone .controls,
+    .play.phone .scrub,
+    .play.phone .left {
+      grid-column: 2;
+    }
+    .play.phone .controls {
+      margin-top: 10px;
+    }
+    .play.phone .hz {
+      font-size: 40px;
+    }
+  }
 </style>

@@ -42,3 +42,14 @@ test("replaying a session edits it on the desktop and plays it on a phone", () =
   assert.equal(replayTarget(false), "lab");
   assert.equal(replayTarget(true), "play");
 });
+
+// The breakpoint lives in viewport.svelte.ts, which cannot be imported here:
+// it is a runes module and it touches matchMedia at import time. The query
+// text is worth pinning anyway, because the off-by-one is invisible.
+test("the width clause excludes an iPad in portrait, which is exactly 768pt", async () => {
+  const src = await import("node:fs/promises").then((fs) =>
+    fs.readFile(new URL("./viewport.svelte.ts", import.meta.url), "utf8"),
+  );
+  assert.match(src, /max-width: 767px/);
+  assert.doesNotMatch(src, /max-width: 768px/);
+});

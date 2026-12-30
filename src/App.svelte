@@ -522,6 +522,7 @@
   {#if toRate}
     <div class="ratebar">
       <RatePrompt
+        phone={isPhone()}
         presetName={toRate.name}
         onrate={rate}
         ondismiss={() => (toRate = null)}
@@ -1079,9 +1080,43 @@
     display: none;
   }
   .app.phone .bar {
+    /* All four edges, not just the top. viewport-fit=cover is what lets the
+       bar's background reach the home-indicator strip, but it also switches
+       off the automatic inset iOS applies without it -- so in landscape the
+       sensor housing eats the left edge unless we put it back ourselves. */
     padding-top: calc(10px + env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  /* The sample rate and callback load are developer chrome. On a phone they
+     cost a line of a cramped header and, once a session starts recording,
+     push the device name into wrapping to three lines inside an 11px row.
+     The health dot stays: it is the part that says whether sound is coming
+     out. */
+  .app.phone .vitals .mono,
+  .app.phone .vitals .sep,
+  .app.phone .vitals .warnpill {
+    display: none;
+  }
+  .app.phone .devices {
+    /* 16px, or focusing the picker zooms the page and leaves it zoomed. */
+    font-size: 16px;
+  }
+  /* Redundant next to the picker, which names the same device and is the
+     half you can act on. With only one output there is no choice to make,
+     so the dot alone carries whether sound is coming out. */
+  .app.phone .vitals .device {
+    display: none;
+  }
+  .app.phone .devices {
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app.phone main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
     /* minmax(0, 1fr), not 1fr: a grid item's min-width defaults to auto, so a
        long enough preset name widens the column past the viewport instead of
        ellipsing inside it. main's own overflow then hides the damage rather
@@ -1104,6 +1139,8 @@
     /* The inset is padding rather than margin so the bar's own background
        covers the home-indicator strip instead of leaving a gap. */
     padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   .tabs button {
     min-height: var(--tabs-h);
@@ -1117,5 +1154,12 @@
   .tabs button.on {
     color: var(--fg);
     border-top-color: var(--accent);
+  }
+  .app.phone .banner button {
+    /* The only way to clear an error here, and an 11px underlined word is
+       not a thumb target. */
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
   }
 </style>

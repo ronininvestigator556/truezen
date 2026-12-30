@@ -158,7 +158,6 @@
   }
   .tags {
     display: flex;
-    flex-wrap: wrap;
     gap: 5px;
     margin-top: 6px;
   }
@@ -185,6 +184,9 @@
     gap: 8px;
     padding-right: 0;
     overflow-y: visible;
+  }
+  aside.phone .tags {
+    flex-wrap: wrap;
   }
   aside.phone .preset {
     min-height: 44px;

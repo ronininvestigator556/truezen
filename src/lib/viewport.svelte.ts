@@ -14,9 +14,14 @@
  * hand a playing session the desktop sidebar layout halfway through. Keying
  * the fallback on a coarse pointer and a short viewport catches that without
  * catching an iPad, which is 768pt tall in landscape.
+ *
+ * 767 and not 768, because max-width is inclusive and an iPad in portrait is
+ * exactly 768pt wide. At 768 an iPad would take the phone layout, which among
+ * other things has no Lab -- so rotating one from landscape to portrait
+ * mid-edit would close the timeline editor and remove the way back to it.
  */
 export const PHONE_QUERY =
-  "(max-width: 768px), (pointer: coarse) and (max-height: 500px)";
+  "(max-width: 767px), (pointer: coarse) and (max-height: 500px)";
 
 const query = window.matchMedia(PHONE_QUERY);
 

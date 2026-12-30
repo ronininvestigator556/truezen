@@ -49,7 +49,8 @@
 
     <section>
       <h3>By preset</h3>
-      <table>
+      <div class="tablewrap">
+        <table>
         <thead>
           <tr>
             <th>Preset</th>
@@ -77,7 +78,8 @@
             </tr>
           {/each}
         </tbody>
-      </table>
+        </table>
+      </div>
     </section>
 
     <section>
@@ -276,11 +278,15 @@
     flex-wrap: wrap;
     gap: 20px;
   }
-  .journal.phone table {
-    /* Five columns do not fit 375pt. Scrolling the table on its own keeps
-       every figure reachable without the page itself sliding sideways. */
-    display: block;
+  .journal.phone .tablewrap {
+    /* Five columns do not fit 375pt, so this scrolls and the page does not.
+       The scroll is on the wrapper rather than on the table itself: display:
+       block on a <table> strips its semantics, and VoiceOver then stops
+       associating the figures with their column headers -- on the one
+       platform where that matters most here. */
     overflow-x: auto;
+  }
+  .journal.phone table {
     white-space: nowrap;
   }
   .journal.phone th.n,
