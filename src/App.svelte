@@ -446,7 +446,7 @@
   </div>
 {/if}
 
-<div class="app">
+<div class="app" class:phone={isPhone()}>
   <header class="bar">
     <div class="brand">
       <span class="mark"></span>
@@ -539,14 +539,22 @@
       <section class="stage">
         <div class="placeholder">
           <p>Choose a preset to begin.</p>
-          <p class="fine">
-            <strong>Play</strong> is the session itself &mdash; a progress ring, the live beat rate,
-            and little else. <strong>Lab</strong> opens the layer rack and the timeline editor.
-          </p>
-          <p class="fine">
-            Every control is drag-to-scrub and click-to-type. Shift for fine steps, Alt for coarse.
-            Frequency fields also accept names &mdash; try typing <code>schumann</code>.
-          </p>
+          {#if isPhone()}
+            <p class="fine">
+              <strong>Presets</strong> is the library; tapping one starts it here. The layer rack
+              and the timeline editor live on the desktop.
+            </p>
+          {:else}
+            <p class="fine">
+              <strong>Play</strong> is the session itself &mdash; a progress ring, the live beat
+              rate, and little else. <strong>Lab</strong> opens the layer rack and the timeline
+              editor.
+            </p>
+            <p class="fine">
+              Every control is drag-to-scrub and click-to-type. Shift for fine steps, Alt for
+              coarse. Frequency fields also accept names &mdash; try typing <code>schumann</code>.
+            </p>
+          {/if}
         </div>
       </section>
     {:else if view === "play"}
@@ -673,6 +681,18 @@
     {/if}
 
   </main>
+
+  {#if isPhone()}
+    <!-- The switcher moves to the bottom on a phone. The top of a 6.7-inch
+         screen is the one place a thumb cannot reach without shuffling the
+         phone down your hand, and this is an app you reach for one-handed in
+         the dark. No Lab entry: it does not exist down here. -->
+    <nav class="tabs">
+      <button class:on={view === "play"} onclick={() => setView("play")}>Play</button>
+      <button class:on={view === "presets"} onclick={() => setView("presets")}>Presets</button>
+      <button class:on={view === "journal"} onclick={() => setView("journal")}>Journal</button>
+    </nav>
+  {/if}
 </div>
 
 <style>
@@ -1020,5 +1040,57 @@
 
   .mono {
     font-family: var(--mono);
+  }
+
+  /* ---- Phone layout -------------------------------------------------------
+     The breakpoint itself is defined once, in lib/viewport.svelte.ts. This
+     class is how that one definition reaches scoped styles; a stylesheet
+     cannot import a constant, and four copies of a media query is three
+     chances to change only two of them. */
+
+  .app.phone {
+    /* On .app rather than .tabs: custom properties inherit down the tree, and
+       main is the bar's sibling, so a value set on the bar would not reach
+       the padding that has to clear it. */
+    --tabs-h: 56px;
+  }
+  .app.phone .views {
+    display: none;
+  }
+  .app.phone .bar {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .app.phone main {
+    grid-template-columns: 1fr;
+    padding: 10px 12px;
+    overflow-y: auto;
+    /* Clear the fixed bar, so the last row of any view can be scrolled out
+       from under it. */
+    padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 10px);
+  }
+
+  .tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    /* The inset is padding rather than margin so the bar's own background
+       covers the home-indicator strip instead of leaving a gap. */
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabs button {
+    min-height: var(--tabs-h);
+    border: none;
+    border-top: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tabs button.on {
+    color: var(--fg);
+    border-top-color: var(--accent);
   }
 </style>
