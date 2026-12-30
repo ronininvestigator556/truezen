@@ -7,7 +7,12 @@ description = "TrueZen"
 
 [lib]
 name = "truezen_app_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# staticlib for iOS, which Xcode links together with Tauri's Swift sources;
+# rlib for the desktop binary. No cdylib: it has to link on its own, and the
+# Swift symbols it needs (init_plugin_dialog, on_webview_created) exist only
+# inside the Xcode build. It would only be wanted for Android, which this
+# project does not target.
+crate-type = ["staticlib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

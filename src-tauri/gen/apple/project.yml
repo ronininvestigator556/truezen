@@ -31,7 +31,11 @@ targets:
     sources:
       - path: Sources
       - path: Assets.xcassets
+      # Linked via the libapp.a dependency below, not copied into the bundle:
+      # listing it as a plain source makes Xcode both copy and link it, and the
+      # two commands collide over the same path in TrueZen.app.
       - path: Externals
+        buildPhase: none
       - path: truezen-app_iOS
       - path: assets
         buildPhase: resources
@@ -63,6 +67,11 @@ targets:
     settings:
       base:
         ENABLE_BITCODE: false
+        # Xcode 16+ splits a debug build into a stub plus TrueZen.debug.dylib
+        # that only loads under a debugger; launched from the Home screen it
+        # dies on SIGTRAP. Release cannot be used yet (Tauri's Swift glue
+        # exports nothing in release), so the debug build has to stand alone.
+        ENABLE_DEBUG_DYLIB: false
         ARCHS: [arm64]
         VALID_ARCHS: arm64 
         LIBRARY_SEARCH_PATHS[arch=x86_64]: $(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
@@ -73,6 +82,13 @@ targets:
     dependencies:
       - framework: libapp.a
         embed: false
+      # The scaffold links only graphics and WebKit. cpal's iOS backend and the
+      # audio-session setup both reference AVAudioSession symbols, which live
+      # in AVFAudio -- without these the device link fails on undefined
+      # symbols even though the Rust side compiles cleanly.
+      - sdk: AVFAudio.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudio.framework
       - sdk: CoreGraphics.framework
       - sdk: Metal.framework
       - sdk: MetalKit.framework
