@@ -7,9 +7,14 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use serde::Serialize;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::TrayIconBuilder;
 use tauri::{Emitter, Manager};
+
+// A menu-bar tray and system-wide hotkeys exist only on a desktop.
+#[cfg(desktop)]
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+#[cfg(desktop)]
+use tauri::tray::TrayIconBuilder;
+#[cfg(desktop)]
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 use truezen_engine::layer::{LayerConfig, LayerKind};
 use truezen_engine::preset::{Goal, Preset};
@@ -877,6 +882,9 @@ fn stop_playback(app: &tauri::AppHandle) {
     a.end_session(false);
 }
 
+/// Only the tray needs this, and a phone has neither a tray nor a window to
+/// minimise.
+#[cfg(desktop)]
 fn show_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -887,6 +895,7 @@ fn show_window(app: &tauri::AppHandle) {
 
 /// A tray entry so a running session can be paused without hunting for the
 /// window, and so the time left is visible at a glance.
+#[cfg(desktop)]
 fn build_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let toggle = MenuItem::with_id(app, "toggle", "Play / Pause", true, None::<&str>)?;
     let stop = MenuItem::with_id(app, "stop", "Stop", true, None::<&str>)?;
@@ -957,8 +966,10 @@ fn build_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 /// Deliberately not Cmd/Ctrl+Shift: those collide with common app shortcuts,
 /// and a hotkey that steals Spotlight or a text-editing chord is worse than
 /// no hotkey. Ctrl+Alt is largely free on both platforms.
+#[cfg(desktop)]
 const HOTKEY_MODS: Modifiers = Modifiers::CONTROL.union(Modifiers::ALT);
 
+#[cfg(desktop)]
 fn register_hotkeys(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let toggle = Shortcut::new(Some(HOTKEY_MODS), Code::Space);
     // A letter rather than punctuation: Ctrl+Alt+. is awkward to reach and
@@ -992,6 +1003,10 @@ fn register_hotkeys(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> 
     Ok(())
 }
 
+/// On desktop this is called from `main`. On mobile there is no `main` of
+/// ours to call it: the platform starts the app and Tauri's generated entry
+/// point calls in here, which is what this attribute wires up.
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1007,13 +1022,22 @@ pub fn run() {
                 &config.join("journal.sqlite"),
             )));
 
-            // Neither of these is essential; the app is still usable if the
-            // platform refuses them.
-            if let Err(e) = build_tray(app) {
-                eprintln!("could not create the tray icon: {e}");
+            // Must happen before the first stream is opened, or iOS hands us
+            // a session that stops at the lock screen.
+            if let Err(e) = platform::configure_audio_session() {
+                eprintln!("audio session: {e}");
             }
-            if let Err(e) = register_hotkeys(app) {
-                eprintln!("could not register global hotkeys: {e}");
+
+            // Neither of these is essential; the app is still usable if the
+            // platform refuses them, and neither exists on a phone.
+            #[cfg(desktop)]
+            {
+                if let Err(e) = build_tray(app) {
+                    eprintln!("could not create the tray icon: {e}");
+                }
+                if let Err(e) = register_hotkeys(app) {
+                    eprintln!("could not register global hotkeys: {e}");
+                }
             }
             Ok(())
         })
