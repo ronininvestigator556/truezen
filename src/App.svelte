@@ -127,6 +127,9 @@
       dirty = false;
       source = presets.find((p) => p.id === id)?.source ?? null;
       error = null;
+      // On a phone the list is a view you had to leave Play for, and you
+      // opened it to start something. Picking is the whole errand.
+      if (isPhone()) setView("play");
     } catch (e) {
       fail(e);
     }
@@ -527,9 +530,20 @@
   {/if}
 
   <main>
-    <PresetBrowser {presets} selected={preset?.id ?? null} onselect={choose} />
+    <!-- A sidebar beside the current view on a desktop; one of the views
+         itself on a phone, where there is no room to be both. -->
+    {#if !isPhone() || view === "presets"}
+      <PresetBrowser
+        phone={isPhone()}
+        {presets}
+        selected={preset?.id ?? null}
+        onselect={choose}
+      />
+    {/if}
 
-    {#if view === "journal"}
+    {#if isPhone() && view === "presets"}
+      <!-- The list is the whole screen here; nothing shares it. -->
+    {:else if view === "journal"}
       <section class="stage">
         <JournalView {sessions} {stats} onreplay={replaySession} ondiscard={discardSession} />
       </section>
@@ -1061,7 +1075,11 @@
     padding-top: calc(10px + env(safe-area-inset-top));
   }
   .app.phone main {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr), not 1fr: a grid item's min-width defaults to auto, so a
+       long enough preset name widens the column past the viewport instead of
+       ellipsing inside it. main's own overflow then hides the damage rather
+       than showing it. */
+    grid-template-columns: minmax(0, 1fr);
     padding: 10px 12px;
     overflow-y: auto;
     /* Clear the fixed bar, so the last row of any view can be scrolled out

@@ -5,8 +5,11 @@
     presets: PresetSummary[];
     selected: string | null;
     onselect: (id: string) => void;
+    /** Full-screen list rather than sidebar. Set by the breakpoint, not by
+        guessing from a media query repeated down here. */
+    phone?: boolean;
   }
-  let { presets, selected, onselect }: Props = $props();
+  let { presets, selected, onselect, phone = false }: Props = $props();
 
   let query = $state("");
 
@@ -36,7 +39,7 @@
   }
 </script>
 
-<aside>
+<aside class:phone>
   <input class="search" type="search" placeholder="Search presets" bind:value={query} />
 
   <div class="list">
@@ -155,8 +158,56 @@
   }
   .tags {
     display: flex;
+    flex-wrap: wrap;
     gap: 5px;
     margin-top: 6px;
+  }
+
+  /* ---- Phone layout ---- */
+  aside.phone {
+    gap: 0;
+    /* Same reason as the grid track: without this the list refuses to be
+       narrower than its widest row. */
+    min-width: 0;
+  }
+  aside.phone .search {
+    /* Stays put while the list scrolls under it. The background is opaque
+       because rows pass behind it. */
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 12px;
+    font-size: 16px; /* under 16px iOS zooms the page on focus */
+    background: var(--panel);
+    margin-bottom: 8px;
+  }
+  aside.phone .list {
+    gap: 8px;
+    padding-right: 0;
+    overflow-y: visible;
+  }
+  aside.phone .preset {
+    min-height: 44px;
+    padding: 12px 13px;
+  }
+  aside.phone .name {
+    font-size: 15px;
+    /* Without min-width a long name is unshrinkable and pushes the duration
+       off the right edge instead of ellipsing. */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  aside.phone .top {
+    gap: 10px;
+  }
+  aside.phone .dur {
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  aside.phone .desc {
+    font-size: 13px;
   }
   .tag {
     font-size: 8.5px;
