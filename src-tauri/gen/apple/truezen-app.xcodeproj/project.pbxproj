@@ -14,14 +14,18 @@
 		5DD6F1CDB2F1CE9FFE5239E7 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 1FFA23C2943FA999C2684DCF /* assets */; };
 		6496C1B55DAD9EB16D41C7AD /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 07FD06ACFCB7695F7D8BE7F0 /* libapp.a */; };
 		7375C72864482658FBE7BE68 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 57BA9E8434613D2687898F10 /* UIKit.framework */; };
+		81AB723CDDDEC967CCA262D0 /* CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C3CBD70030416662A7FB0924 /* CoreAudio.framework */; };
 		86417FB3CC9CA29211D5FBEF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CD68DB6FAEBB58C3D14826F3 /* LaunchScreen.storyboard */; };
 		86660C33312E8235B47493D4 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5070A5E2F6DD911930244E79 /* main.mm */; };
+		89D9F33644E37BCA8EA4CE96 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 069B8A31F438F2C19078D711 /* AudioToolbox.framework */; };
+		BC0635A8144B20C8B92310CF /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 86EE84077829280994F78AD7 /* AVFAudio.framework */; };
 		E28DA0C90E7467CE9A9588CA /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 093328BED9A7D6A5060DF0AA /* CoreGraphics.framework */; };
 		F0B06BC6BE3D4D3E0F45EBD0 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 339A8E9CCFF71174D33B812D /* Security.framework */; };
 		FC90C31DCECC5045B9AFF4E3 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A8DC49767D21CB1A2DB29CB6 /* WebKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		069B8A31F438F2C19078D711 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		07FD06ACFCB7695F7D8BE7F0 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		093328BED9A7D6A5060DF0AA /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		191E48BA1E5528150EDB3453 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
@@ -30,19 +34,23 @@
 		21251B41100F1C506DBD009E /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		339A8E9CCFF71174D33B812D /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		3450083C011430C1778C4C82 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3EA34C5795E6D42BDADA902B /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		422B980BEF05C13A833387BF /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
 		5070A5E2F6DD911930244E79 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
 		57BA9E8434613D2687898F10 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		64EEB158F03603696995F468 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6DFB54A2188AE3D677646D2C /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		86EE84077829280994F78AD7 /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
 		9E25E8506C02AFAF8FB5E445 /* journal.rs */ = {isa = PBXFileReference; path = journal.rs; sourceTree = "<group>"; };
 		A4DF5C4EF527F8184F9A000F /* truezen-app_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "truezen-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8DC49767D21CB1A2DB29CB6 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		B765A3BA6F4173D85D7E7E72 /* truezen-app_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "truezen-app_iOS.entitlements"; sourceTree = "<group>"; };
 		C382374054AB4F9628A74925 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		C3CBD70030416662A7FB0924 /* CoreAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreAudio.framework; path = System/Library/Frameworks/CoreAudio.framework; sourceTree = SDKROOT; };
 		CD68DB6FAEBB58C3D14826F3 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		CF942AF474EC15D4B9A7C342 /* store.rs */ = {isa = PBXFileReference; path = store.rs; sourceTree = "<group>"; };
 		DB374E0CB9E5B5190E39F118 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		E99A3D2ED094FE71DA964EDB /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +59,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				6496C1B55DAD9EB16D41C7AD /* libapp.a in Frameworks */,
+				BC0635A8144B20C8B92310CF /* AVFAudio.framework in Frameworks */,
+				89D9F33644E37BCA8EA4CE96 /* AudioToolbox.framework in Frameworks */,
+				81AB723CDDDEC967CCA262D0 /* CoreAudio.framework in Frameworks */,
 				E28DA0C90E7467CE9A9588CA /* CoreGraphics.framework in Frameworks */,
 				4B7B01B97EF6E67E58F4D1B8 /* Metal.framework in Frameworks */,
 				2BC2937F864D5D103BDE2703 /* MetalKit.framework in Frameworks */,
@@ -67,6 +78,9 @@
 		05351B50075E38DB6EC710D5 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				069B8A31F438F2C19078D711 /* AudioToolbox.framework */,
+				86EE84077829280994F78AD7 /* AVFAudio.framework */,
+				C3CBD70030416662A7FB0924 /* CoreAudio.framework */,
 				093328BED9A7D6A5060DF0AA /* CoreGraphics.framework */,
 				07FD06ACFCB7695F7D8BE7F0 /* libapp.a */,
 				C382374054AB4F9628A74925 /* Metal.framework */,
@@ -105,6 +119,23 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		5E2E29B679B09866648042D4 /* debug */ = {
+			isa = PBXGroup;
+			children = (
+				3EA34C5795E6D42BDADA902B /* libapp.a */,
+			);
+			path = debug;
+			sourceTree = "<group>";
+		};
+		6BD8BE462A62B31941200B12 /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+				5E2E29B679B09866648042D4 /* debug */,
+				BAFA9AE0A684410EB670644E /* release */,
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
 		9A03A150624D9FA3FB282B9A = {
 			isa = PBXGroup;
 			children = (
@@ -141,6 +172,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		BAFA9AE0A684410EB670644E /* release */ = {
+			isa = PBXGroup;
+			children = (
+				E99A3D2ED094FE71DA964EDB /* libapp.a */,
+			);
+			path = release;
+			sourceTree = "<group>";
+		};
 		D25915F966AC8613763358E5 /* bindings */ = {
 			isa = PBXGroup;
 			children = (
@@ -152,8 +191,16 @@
 		D42D1F05E4F5FAED35F8A347 /* Externals */ = {
 			isa = PBXGroup;
 			children = (
+				6BD8BE462A62B31941200B12 /* arm64 */,
 			);
 			path = Externals;
+			sourceTree = "<group>";
+		};
+		"TEMP_E2D65578-0FFA-4C81-A118-92F0330CEC7D" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -269,6 +316,7 @@
 				CODE_SIGN_ENTITLEMENTS = "truezen-app_iOS/truezen-app_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_BITCODE = NO;
+				ENABLE_DEBUG_DYLIB = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -286,6 +334,7 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
+				DEVELOPMENT_TEAM = "RSLY988RC6";
 			};
 			name = debug;
 		};
@@ -419,6 +468,7 @@
 				CODE_SIGN_ENTITLEMENTS = "truezen-app_iOS/truezen-app_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_BITCODE = NO;
+				ENABLE_DEBUG_DYLIB = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -436,6 +486,7 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
+				DEVELOPMENT_TEAM = "RSLY988RC6";
 			};
 			name = release;
 		};
