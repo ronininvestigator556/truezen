@@ -4,4 +4,8 @@ dist/
 *.wav
 *.flac
 .DS_Store
-src-tauri/gen/
+# Generated from the capability files on every build.
+src-tauri/gen/schemas/
+# The iOS project IS tracked: it carries hand-set values like the deployment
+# target, and a fresh clone would otherwise regenerate a project that does not
+# build. Its own gen/apple/.gitignore excludes the heavy parts.

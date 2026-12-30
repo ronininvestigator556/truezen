@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop",
+  "description": "Global hotkeys, which exist only on a desktop. iOS has no such concept, and the plugin is not compiled in there, so asking for its permission everywhere fails the mobile build.",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["main"],
+  "permissions": ["global-shortcut:default"]
+}

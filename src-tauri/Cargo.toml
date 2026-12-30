@@ -3,7 +3,7 @@ name = "truezen-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "TrueZen desktop application"
+description = "TrueZen"
 
 [lib]
 name = "truezen_app_lib"
@@ -15,10 +15,20 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 truezen-engine = { workspace = true }
 truezen-host = { workspace = true }
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-tauri-plugin-global-shortcut = "2"
 rusqlite = { version = "0.40", features = ["bundled"] }
-keepawake = "0.6"
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+# Desktop only. A tray, global hotkeys and a wake assertion have no meaning on
+# a phone -- and there the idle timer is not what keeps audio alive anyway:
+# the AVAudioSession category is, and the screen is meant to sleep.
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "2"
+keepawake = "0.6"
+
+# The audio session category is the app's responsibility, not cpal's.
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-avf-audio = { version = "0.3", features = ["AVAudioSession", "AVAudioSessionTypes"] }
